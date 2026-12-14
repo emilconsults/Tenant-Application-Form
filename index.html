@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1f4e9c">
+    <title>Tenant Application Form - Arklow Drive</title>
+    <style>
+        :root {
+            --primary: #1f4e9c;
+            --primary-dark: #163a76;
+            --green: #2e8b57;
+            --red: #d93025;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #cfd6e0;
+            --bg: #eef2f7;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 24px 16px 48px;
+            line-height: 1.45;
+        }
+        .container { max-width: 860px; margin: auto; }
+
+        /* ---------- Header with photo ---------- */
+        .hero {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            background: #fff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 18px rgba(20, 40, 80, 0.12);
+            margin-bottom: 18px;
+        }
+        .photo { min-height: 280px; }
+        .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; display: block; }
+        .hero-text { padding: 24px 26px; }
+        .eyebrow { margin: 0; color: var(--muted); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; }
+        .hero-text h1 { margin: 4px 0 2px; font-size: 28px; color: var(--primary); }
+        .loc { margin: 0 0 14px; font-weight: 600; }
+        .notice { background: #eef3fb; border-left: 4px solid var(--primary); padding: 9px 12px; border-radius: 4px; font-size: 14.5px; margin: 0 0 12px; }
+        .legend { background: #fff6f5; border-left: 4px solid var(--red); padding: 8px 12px; border-radius: 4px; font-size: 14px; margin: 0 0 12px; }
+        .docs-title { margin: 0 0 4px; font-weight: 700; font-size: 14px; }
+        .hero-text ul { margin: 0; padding-left: 20px; font-size: 14px; color: #374151; }
+
+        /* ---------- Cards / sections ---------- */
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 22px 26px 12px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 10px rgba(20, 40, 80, 0.07);
+        }
+        .card h3 {
+            margin: 0 0 6px;
+            padding-bottom: 8px;
+            color: var(--primary);
+            font-size: 19px;
+            border-bottom: 2px solid #e5eaf2;
+        }
+        .card h4 { margin: 18px 0 0; color: var(--primary-dark); font-size: 16px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+        .full { grid-column: 1 / -1; }
+        .field { margin-top: 14px; }
+        .field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; }
+        .req { color: var(--red); font-weight: 700; }
+        .opt { font-weight: 400; color: var(--muted); font-size: 14px; }
+        .hint { display: block; color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+
+        input[type="text"], input[type="tel"], input[type="email"], input[type="number"],
+        input[type="date"], textarea, select {
+            width: 100%;
+            padding: 11px 12px;
+            font-size: 16px;               /* 16px stops iPhones zooming in on focus */
+            font-family: inherit;
+            color: var(--text);
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        textarea { min-height: 76px; resize: vertical; }
+        input:focus, textarea:focus, select:focus {
+            outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(31, 78, 156, 0.18);
+        }
+        .was-validated input:invalid, .was-validated select:invalid, .was-validated textarea:invalid {
+            border-color: var(--red); background: #fff6f5;
+        }
+
+        /* ---------- Consent ---------- */
+        .consent-item {
+            display: flex; gap: 10px; align-items: flex-start;
+            margin-top: 12px; padding: 10px 12px;
+            border: 1px solid var(--border); border-radius: 8px;
+            font-size: 14.5px; font-weight: 400; cursor: pointer;
+        }
+        .consent-item input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; }
+        .was-validated .consent-item:has(input:invalid) { border-color: var(--red); background: #fff6f5; }
+        .card p.small { font-size: 14px; color: #374151; }
+
+        /* ---------- Buttons & status ---------- */
+        .button-group { display: flex; justify-content: flex-end; gap: 12px; margin-top: 4px; flex-wrap: wrap; }
+        .button-group button {
+            padding: 13px 24px; border: none; border-radius: 8px;
+            font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit;
+        }
+        .send-btn { background: var(--green); color: #fff; }
+        .send-btn:hover:not(:disabled) { background: #257349; }
+        .send-btn:disabled { background: #8fcf9f; cursor: not-allowed; }
+        .pdf-btn { background: #fff; color: var(--primary); border: 2px solid var(--primary) !important; }
+        .pdf-btn:hover { background: #eef3fb; }
+        #status { display: none; margin-top: 16px; padding: 14px; border-radius: 8px; font-weight: 600; text-align: center; }
+        #status.success { display: block; background: #d4edda; color: #155724; }
+        #status.error   { display: block; background: #f8d7da; color: #721c24; }
+        #status.info    { display: block; background: #d1ecf1; color: #0c5460; }
+
+        .is-hidden { display: none !important; }
+        .hidden-field { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+
+        /* ---------- Phone / tablet ---------- */
+        @media (max-width: 680px) {
+            body { padding: 0 0 36px; }
+            .hero { grid-template-columns: 1fr; border-radius: 0; margin-bottom: 14px; }
+            .photo { min-height: 0; height: 230px; }
+            .hero-text { padding: 18px 16px; }
+            .hero-text h1 { font-size: 24px; }
+            .card { border-radius: 0; padding: 18px 16px 10px; margin-bottom: 14px; }
+            .grid { grid-template-columns: 1fr; }
+            .button-group { padding: 0 16px; }
+            .button-group button { width: 100%; }
+            .send-btn { order: -1; }
+            #status { margin-left: 16px; margin-right: 16px; }
+        }
+
+        /* ---------- Print / PDF ---------- */
+        @media print {
+            body { background: #fff; padding: 0; }
+            .card, .hero { box-shadow: none; break-inside: avoid; }
+            .photo { min-height: 0; height: 180px; }
+            .button-group, #status { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <header class="hero">
+        <div class="photo"><img src="data:image/jpeg;base64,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" alt="Front of the rental house on Arklow Drive"></div>
+        <div class="hero-text">
+            <p class="eyebrow">Rental Application</p>
+            <h1>Tenant Application Form</h1>
+            <p class="loc">Arklow Drive, Cole Harbour, NS</p>
+            <p class="notice"><strong>Only successful applicants will be contacted for a viewing.</strong></p>
+            <p class="legend"><span class="req">*</span> A red star means the question is <strong>required</strong>. The form cannot be sent until every required question is answered.</p>
+            <p class="docs-title">If you are chosen for a viewing, you will later be asked to provide:</p>
+            <ul>
+                <li>ID or Driver’s License for all adults</li>
+                <li>Proof of income for all adults</li>
+                <li>References or recommendations</li>
+                <li>Tenant Report / Credit Check from SingleKey.com ($29.99 CAD per report)</li>
+            </ul>
+        </div>
+    </header>
+
+    <form id="applicationForm" novalidate="" onsubmit="return false;">
+
+        <section class="card" data-section="Applicant">
+            <h3>Applicant Information</h3>
+            <div class="grid">
+                <div class="field full"><label for="main_name">Full Legal Name <span class="req">*</span></label><input type="text" id="main_name" name="main_name" autocomplete="name" required=""></div>
+                <div class="field"><label for="main_dob">Date of Birth <span class="req">*</span></label><input type="date" id="main_dob" name="main_dob" autocomplete="bday" required=""></div>
+                <div class="field"><label for="main_license">Driver’s License #</label><input type="text" id="main_license" name="main_license" autocomplete="off"><span class="hint">Optional at this point. You will provide it later if you are chosen for a viewing.</span></div>
+                <div class="field"><label for="main_phone">Phone Number <span class="req">*</span></label><input type="tel" id="main_phone" name="main_phone" autocomplete="tel" inputmode="tel" required=""></div>
+                <div class="field"><label for="main_email">Email Address <span class="req">*</span></label><input type="email" id="main_email" name="main_email" autocomplete="email" required=""></div>
+                <div class="field"><label for="main_car">Car - make/model/year</label><input type="text" id="main_car" name="main_car"><span class="hint">Optional at this point. You will provide it later if you are chosen for a viewing.</span></div>
+                <div class="field"><label for="move_in_date">Desired move-in date <span class="req">*</span></label><input type="date" id="move_in_date" name="move_in_date" required=""></div>
+                <div class="field"><label for="num_adults">How many adults will be living in the property <span class="req">*</span></label><input type="number" id="num_adults" name="num_adults" min="1" max="6" inputmode="numeric" required=""><span class="hint">Including yourself. A section opens below for each extra adult (Second Adult, Third Adult, etc.).</span></div>
+                <div class="field"><label for="num_children">How many children will be living in the property <span class="req">*</span></label><input type="number" id="num_children" name="num_children" min="0" max="10" inputmode="numeric" required=""><span class="hint">Enter 0 if none.</span></div>
+                <div class="field"><label for="smoke">Do you smoke or vape cigarettes/cannabis? <span class="req">*</span></label>
+                    <select id="smoke" name="smoke" class="smoke-select" required=""><option value="">Select…</option><option value="No">No</option><option value="Yes">Yes</option></select></div>
+                <div class="field"><label for="have_pets">Do you have pets? <span class="req">*</span></label>
+                    <select id="have_pets" name="have_pets" class="pets-select" required=""><option value="">Select…</option><option value="No">No</option><option value="Yes">Yes</option></select></div>
+                <div class="field full smoke-extra is-hidden"><label for="smoke_details">Please describe exactly what you use <span class="req">*</span></label><textarea id="smoke_details" name="smoke_details" data-req="" disabled="" placeholder="e.g. cigarettes, cannabis, vape / e-cigarette, and how often"></textarea></div>
+                <div class="field pets-extra is-hidden"><label for="num_pets">How many pets do you have? <span class="req">*</span></label><input type="number" id="num_pets" name="num_pets" min="1" inputmode="numeric" data-req="" disabled=""></div>
+                <div class="field full pets-extra is-hidden"><label for="pet_details">Please provide the type, breed, weight, and age of each pet <span class="req">*</span></label><textarea id="pet_details" name="pet_details" data-req="" disabled="" placeholder="e.g. Dog, Labrador, 60 lb, 4 years"></textarea></div>
+            </div>
+            <h4>Reference <span class="opt">(optional)</span></h4>
+            <div class="grid">
+                <div class="field full"><label for="reference_name">Reference Name</label><input type="text" id="reference_name" name="reference_name"><span class="hint">Optional at this point. You will provide it later if you are chosen for a viewing.</span></div>
+                <div class="field"><label for="reference_relationship">Relationship</label><input type="text" id="reference_relationship" name="reference_relationship" placeholder="e.g. Former employer, friend"><span class="hint">Optional at this point. You will provide it later if you are chosen for a viewing.</span></div>
+                <div class="field"><label for="reference_phone">Reference Phone Number</label><input type="tel" id="reference_phone" name="reference_phone" inputmode="tel"><span class="hint">Optional at this point. You will provide it later if you are chosen for a viewing.</span></div>
+            </div>
+        </section>
+
+        <section class="card" data-section="Rental History">
+            <h3>Rental History</h3>
+            <div class="grid">
+                <div class="field full"><label for="current_address">Current Address <span class="req">*</span></label><textarea id="current_address" name="current_address" autocomplete="street-address" required=""></textarea></div>
+                <div class="field"><label for="residency_length">Length of Residency <span class="req">*</span></label><input type="text" id="residency_length" name="residency_length" placeholder="e.g. 2 years 3 months" required=""></div>
+                <div class="field"><label for="rent_amount">Current rent amount ($ per month) <span class="req">*</span></label><input type="number" id="rent_amount" name="rent_amount" min="0" inputmode="decimal" required=""></div>
+                <div class="field full"><label for="reason_moving">Reason for moving? <span class="req">*</span></label><textarea id="reason_moving" name="reason_moving" required=""></textarea></div>
+                <div class="field full"><label for="landlord_contact">Current Landlord Name &amp; Contact</label><input type="text" id="landlord_contact" name="landlord_contact" placeholder="Name, phone and/or email"><span class="hint">Optional at this point. You will provide it later if you are chosen for a viewing.</span></div>
+                <div class="field full"><label for="previous_address">Previous Address and Landlord Contact</label><textarea id="previous_address" name="previous_address"></textarea><span class="hint">Optional at this point. You will provide it later if you are chosen for a viewing.</span></div>
+            </div>
+        </section>
+
+        <section class="card" data-section="Employment">
+            <h3>Employment &amp; Income Verification</h3>
+            <div class="grid">
+                <div class="field"><label for="main_employer">Current employer <span class="req">*</span></label><input type="text" id="main_employer" name="main_employer" autocomplete="organization" required=""></div>
+                <div class="field"><label for="main_position">Position/Job Title <span class="req">*</span></label><input type="text" id="main_position" name="main_position" autocomplete="organization-title" required=""></div>
+                <div class="field"><label for="main_income">Current income ($ per month, before tax) <span class="req">*</span></label><input type="number" id="main_income" name="main_income" min="0" inputmode="decimal" required=""></div>
+                <div class="field"><label for="main_duration">How long with this employer <span class="req">*</span></label><input type="text" id="main_duration" name="main_duration" placeholder="e.g. 3 years" required=""></div>
+                <div class="field full"><label for="main_employer_contact">Employer Contact</label><input type="text" id="main_employer_contact" name="main_employer_contact" placeholder="Supervisor name, phone and/or email"><span class="hint">Optional at this point. You will provide it later if you are chosen for a viewing.</span></div>
+                <div class="field full"><label for="main_employer_address">Employer address</label><input type="text" id="main_employer_address" name="main_employer_address"><span class="hint">Optional at this point. You will provide it later if you are chosen for a viewing.</span></div>
+                <div class="field full"><label for="main_previous_occupation">Previous occupation details</label><input type="text" id="main_previous_occupation" name="main_previous_occupation"><span class="hint">Optional at this point. You will provide it later if you are chosen for a viewing.</span></div>
+            </div>
+        </section>
+
+        <div id="additional_adults"></div>
+
+        <section class="card" data-section="Consent">
+            <h3>Consent &amp; Authorization <span class="req">*</span></h3>
+            <label class="consent-item"><input type="checkbox" class="consent-checkbox" name="consent_contact" required=""><span>I authorize the landlord to contact my references, employers, and previous landlords.</span></label>
+            <label class="consent-item"><input type="checkbox" class="consent-checkbox" name="consent_credit" required=""><span>If I am chosen for a viewing and the next steps, I will provide a Tenant Report/Credit Check from the SingleKey.com website (cost: $29.99 CAD per report) for the landlord's review.</span></label>
+            <label class="consent-item"><input type="checkbox" class="consent-checkbox" name="consent_certify" required=""><span>I certify that the information provided is true and complete.</span></label>
+            <label class="consent-item"><input type="checkbox" class="consent-checkbox" name="consent_documents" required=""><span>If I am chosen for a viewing and the next steps, I will provide ID or Driver License for all adults, Proof of Income for all adults, and References or Recommendations for the landlord's review.</span></label>
+            <p class="small"><strong>Only successful applicants will be contacted for a viewing.</strong></p>
+        </section>
+
+        <section class="card" data-section="Signature">
+            <h3>Signature</h3>
+            <div class="grid">
+                <div class="field"><label for="applicant_name">Applicant Name <span class="req">*</span></label><input type="text" id="applicant_name" name="applicant_name" required=""></div>
+                <div class="field"><label for="application_date">Date <span class="req">*</span></label><input type="date" id="application_date" name="application_date" required=""></div>
+                <div class="field full"><label for="signature">Signature <span class="req">*</span></label><input type="text" id="signature" name="signature" placeholder="Type your full name as your signature" required=""><span class="hint">Typing your full name counts as your signature.</span></div>
+            </div>
+
+            <!-- Spam trap: real people never see or fill this -->
+            <div class="hidden-field" aria-hidden="true"><input type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
+
+            <div class="button-group" style="margin-top:22px; margin-bottom:14px;">
+                <button type="button" class="send-btn" id="sendBtn" onclick="sendApplication()">Send Application</button>
+                <button type="button" class="pdf-btn" onclick="validateCheckboxesBeforePrint()">Download as PDF</button>
+            </div>
+            <div id="status" role="status" aria-live="polite"></div>
+        </section>
+    </form>
+</div>
+
+
+<script type="application/json" id="form-config">{"email":"arklowdrivehouse@gmail.com","property":"Arklow Drive","required":{"num_pets":false,"smoke_details":false,"smoke":false,"num_adults":false,"num_children":false,"have_pets":false,"move_in_date":false,"main_phone":false,"main_dob":false,"pet_details":false,"current_address":false,"residency_length":false,"rent_amount":false,"reason_moving":false,"main_employer":false,"main_position":false,"main_duration":false,"main_income":false,"adult_name":false,"adult_dob":false,"adult_email":false,"adult_phone":false,"adult_have_pets":false,"adult_smoke":false,"adult_smoke_details":false,"adult_num_pets":false,"adult_pet_details":false,"adult_employer":false,"adult_position":false,"adult_income":false,"adult_duration":false}}</script>
+<script>
+    const PRISTINE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;   // clean copy used when the owner downloads an updated form
+    const CONFIG = JSON.parse(document.getElementById('form-config').textContent);
+    CONFIG.required = CONFIG.required || {};
+    const form = document.getElementById('applicationForm');
+
+    /* ---------- helpers ---------- */
+    function fld(label, type, name, req, extra, hint) {
+        return `<div class="field"><label for="${name}">${label}${req ? ' <span class="req">*</span>' : ''}</label>` +
+               `<input type="${type}" id="${name}" name="${name}" ${req ? 'required' : ''} ${extra || ''}>` +
+               (hint ? `<span class="hint">${hint}</span>` : '') + `</div>`;
+    }
+    const YN_OPTIONS = '<option value="">Select…</option><option value="No">No</option><option value="Yes">Yes</option>';
+
+    function setVisible(box, show) {
+        box.classList.toggle('is-hidden', !show);
+        box.querySelectorAll('input, textarea, select').forEach(el => {
+            el.disabled = !show;
+            if (el.hasAttribute('data-req')) el.required = show;
+        });
+    }
+
+    function todayStr(offsetYears) {
+        const d = new Date();
+        if (offsetYears) d.setFullYear(d.getFullYear() + offsetYears);
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${d.getFullYear()}-${m}-${day}`;
+    }
+
+    /* ---------- dynamic parts ---------- */
+    function addAdultSections() {
+        const input = document.getElementById('num_adults');
+        let numAdults = parseInt(input.value);
+        if (isNaN(numAdults) || numAdults < 1) numAdults = 1;
+        if (numAdults > 6) numAdults = 6;
+        if (IS_ADMIN && numAdults < 2) numAdults = 2;   // editor always shows one sample extra adult
+        const container = document.getElementById('additional_adults');
+
+        // keep anything already typed when the number changes
+        const saved = {};
+        container.querySelectorAll('input, select, textarea').forEach(el => { saved[el.name] = el.value; });
+        container.innerHTML = '';
+
+        const ordinals = ['Second', 'Third', 'Fourth', 'Fifth', 'Sixth'];
+        for (let i = 1; i < numAdults; i++) {
+            const p = `adult_${i}_`;
+            const title = `${ordinals[i - 1]} Adult`;
+            const sec = document.createElement('section');
+            sec.className = 'card';
+            sec.setAttribute('data-section', title);
+            sec.innerHTML = `
+                <h3>${title}</h3>
+                <div class="grid">
+                    <div class="full">${fld('Full Legal Name', 'text', p + 'name', true, 'autocomplete="off"')}</div>
+                    ${fld('Date of Birth', 'date', p + 'dob', true, `min="1920-01-01" max="${todayStr(-18)}"`)}
+                    ${fld('Driver’s License #', 'text', p + 'license', false, 'autocomplete="off"', 'Optional at this point. You will provide it later if you are chosen for a viewing.')}
+                    ${fld('Phone Number', 'tel', p + 'phone', true, 'inputmode="tel"')}
+                    ${fld('Email Address', 'email', p + 'email', true, '')}
+                    <div class="full">${fld('Car - make/model/year', 'text', p + 'car', false, '', 'Optional at this point. You will provide it later if you are chosen for a viewing.')}</div>
+                    <div class="field"><label for="${p}smoke">Do you smoke or vape cigarettes/cannabis? <span class="req">*</span></label>
+                        <select id="${p}smoke" name="${p}smoke" class="smoke-select" required>${YN_OPTIONS}</select></div>
+                    <div class="field"><label for="${p}have_pets">Do you have pets? <span class="req">*</span></label>
+                        <select id="${p}have_pets" name="${p}have_pets" class="pets-select" required>${YN_OPTIONS}</select></div>
+                    <div class="field full smoke-extra is-hidden"><label for="${p}smoke_details">Please describe exactly what you use <span class="req">*</span></label>
+                        <textarea id="${p}smoke_details" name="${p}smoke_details" data-req disabled placeholder="e.g. cigarettes, cannabis, vape / e-cigarette, and how often"></textarea></div>
+                    <div class="field pets-extra is-hidden"><label for="${p}num_pets">How many pets do you have? <span class="req">*</span></label>
+                        <input type="number" id="${p}num_pets" name="${p}num_pets" min="1" inputmode="numeric" data-req disabled></div>
+                    <div class="field full pets-extra is-hidden"><label for="${p}pet_details">Please provide the type, breed, weight, and age of each pet <span class="req">*</span></label>
+                        <textarea id="${p}pet_details" name="${p}pet_details" data-req disabled placeholder="e.g. Dog, Labrador, 60 lb, 4 years"></textarea></div>
+                </div>
+                <h4>Employment &amp; Income Verification</h4>
+                <div class="grid">
+                    ${fld('Current employer', 'text', p + 'employer', true, '')}
+                    ${fld('Position/Job Title', 'text', p + 'position', true, '')}
+                    ${fld('Current income ($ per month, before tax)', 'number', p + 'income', true, 'min="0" inputmode="decimal"')}
+                    ${fld('How long with this employer', 'text', p + 'duration', true, '')}
+                    <div class="full">${fld('Employer Contact', 'text', p + 'employer_contact', false, '', 'Optional at this point. You will provide it later if you are chosen for a viewing.')}</div>
+                    <div class="full">${fld('Employer address', 'text', p + 'employer_address', false, '', 'Optional at this point. You will provide it later if you are chosen for a viewing.')}</div>
+                    <div class="full">${fld('Previous occupation details', 'text', p + 'previous_occupation', false, '', 'Optional at this point. You will provide it later if you are chosen for a viewing.')}</div>
+                </div>`;
+            container.appendChild(sec);
+        }
+        container.querySelectorAll('input, select, textarea').forEach(el => { if (saved[el.name]) el.value = saved[el.name]; });
+        container.querySelectorAll('.pets-select, .smoke-select').forEach(s => s.dispatchEvent(new Event('change', { bubbles: true })));
+        applyRequired(container);
+        if (IS_ADMIN) decorateAdmin(container);
+    }
+
+    document.getElementById('num_adults').addEventListener('input', addAdultSections);
+    document.getElementById('num_adults').addEventListener('change', addAdultSections);
+
+    document.addEventListener('change', function (e) {
+        const t = e.target;
+        if (!t.classList) return;
+        const targets = { 'pets-select': '.pets-extra', 'smoke-select': '.smoke-extra' };
+        for (const cls in targets) {
+            if (t.classList.contains(cls)) {
+                const show = t.value === 'Yes';
+                t.closest('.card').querySelectorAll(targets[cls]).forEach(box => setVisible(box, show));
+            }
+        }
+    });
+
+    // sensible defaults
+    document.getElementById('application_date').value = todayStr(0);
+    document.getElementById('move_in_date').min = todayStr(0);
+    document.getElementById('main_dob').max = todayStr(-18);
+    document.getElementById('main_dob').min = '1920-01-01';
+
+    /* ============================================================
+       TEMPLATE SETTINGS (read from the #form-config block above)
+       ============================================================ */
+    const IS_ADMIN = !!window.__FORCE_ADMIN || /(^|[#?&])admin\b/.test(location.hash + location.search);
+    const LOCKED = ['main_name', 'main_email'];      // always required: the email needs them to reply
+    function reqKey(el) { return el.name.replace(/^adult_\d+_/, 'adult_'); }
+    function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    /* Apply the "required" choices to every question under root */
+    function applyRequired(root) {
+        root.querySelectorAll('input, select, textarea').forEach(el => {
+            if (!el.name || el.name.startsWith('_') || el.type === 'button') return;
+            const key = reqKey(el);
+            if (el.dataset.def === undefined) el.dataset.def = (el.required || el.hasAttribute('data-req')) ? '1' : '0';
+            const flag = LOCKED.includes(key) ? true : (key in CONFIG.required ? !!CONFIG.required[key] : el.dataset.def === '1');
+            el.dataset.flag = flag ? '1' : '0';
+            if (el.hasAttribute('data-req') || el.dataset.cond === '1') {          // only asked when the answer above is Yes
+                el.dataset.cond = '1';
+                if (flag) el.setAttribute('data-req', ''); else el.removeAttribute('data-req');
+                el.required = flag && !el.disabled;
+            } else {
+                el.required = flag;
+            }
+            if (el.type === 'checkbox') return;
+            const f = el.closest('.field');
+            const lab = f && f.querySelector('label');
+            if (lab) {
+                let st = lab.querySelector('.req');
+                if (flag && !st) { st = document.createElement('span'); st.className = 'req'; st.textContent = '*'; lab.append(' ', st); }
+                if (st) st.style.display = flag ? '' : 'none';
+            }
+            const hint = f && f.querySelector('.hint');
+            if (hint) hint.style.display = flag ? 'none' : '';
+        });
+        const card = document.querySelector('[data-section="Consent"]');
+        if (card && (root === document || root.contains(card) || root === form)) {
+            const boxes = Array.from(card.querySelectorAll('.consent-checkbox'));
+            const flags = boxes.map(c => c.required);
+            const any = flags.some(Boolean), all = flags.every(Boolean);
+            const hs = card.querySelector('h3 .req'); if (hs) hs.style.display = any ? '' : 'none';
+            boxes.forEach(c => {
+                const sp = c.nextElementSibling;
+                let st = sp.querySelector('.req');
+                if (!st) { st = document.createElement('span'); st.className = 'req'; st.textContent = ' *'; sp.appendChild(st); }
+                st.style.display = (c.required && !all) ? '' : 'none';
+            });
+        }
+    }
+
+    function applyTopSettings() {
+        document.title = 'Tenant Application Form - ' + CONFIG.property;
+    }
+
+    /* ============================================================
+       OWNER EDITOR  (only appears when the link ends with #admin)
+       ============================================================ */
+    function decorateAdmin(root) {
+        root.querySelectorAll('input, select, textarea').forEach(el => {
+            if (!el.name || el.name.startsWith('_') || el.dataset.adm) return;
+            el.dataset.adm = '1';
+            const key = reqKey(el);
+            const box = document.createElement('div');
+            box.className = 'adm-tog';
+            box.innerHTML = LOCKED.includes(key)
+                ? '<span class="adm-lock">Always required (needed to reply to the applicant)</span>'
+                : `<label><input type="checkbox" class="adm-cb" data-key="${key}" ${el.dataset.flag === '1' ? 'checked' : ''}> Required</label>`;
+            if (el.type === 'checkbox') el.closest('label.consent-item').insertAdjacentElement('afterend', box);
+            else el.closest('.field').appendChild(box);
+        });
+        root.querySelectorAll('section.card[data-section]').forEach(sec => {
+            if (sec.dataset.admSec) return;
+            sec.dataset.admSec = '1';
+            const bar = document.createElement('div');
+            bar.className = 'adm-sec';
+            bar.innerHTML = '<button type="button" data-set="1">Make every question here required</button><button type="button" data-set="0">Make every question here optional</button>';
+            sec.querySelector('h3').insertAdjacentElement('afterend', bar);
+        });
+    }
+
+    function setKey(key, val) {
+        CONFIG.required[key] = val;
+        applyRequired(document);
+        document.querySelectorAll('.adm-cb').forEach(c => { if (c.dataset.key === key) c.checked = val; });
+    }
+
+    function buildFile() {
+        const doc = new DOMParser().parseFromString(PRISTINE, 'text/html');
+        const liveImg = document.querySelector('.photo img');
+        doc.title = 'Tenant Application Form - ' + CONFIG.property;
+        doc.querySelector('.photo img').setAttribute('src', liveImg.getAttribute('src'));
+        doc.querySelector('.hero .loc').textContent = document.querySelector('.hero .loc').textContent;
+        doc.querySelector('.hero .docs-title').textContent = document.querySelector('.hero .docs-title').textContent;
+        doc.querySelector('.hero ul').innerHTML = document.querySelector('.hero ul').innerHTML;
+        const fa = doc.getElementById('force-admin'); if (fa) fa.remove();
+        const cfg = Object.assign({}, CONFIG);
+        doc.getElementById('form-config').textContent = JSON.stringify(cfg).replace(/</g, '\\u003c');
+        return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+    }
+
+    function startAdmin() {
+        document.body.classList.add('adm-on');
+        const st = document.createElement('style');
+        st.textContent = `
+            .adm-on .is-hidden { display: block !important; outline: 1px dashed #9aa5b5; outline-offset: 3px; }
+            .adm-tog { margin-top: 5px; font-size: 13px; background: #fff8e1; border: 1px solid #f1d98a; border-radius: 8px; padding: 4px 8px; display: inline-block; }
+            .adm-tog label { display: inline-flex !important; align-items: center; gap: 6px; font-weight: 600; margin: 0 !important; cursor: pointer; }
+            .adm-tog input { width: auto !important; margin: 0; }
+            .adm-lock { color: #6b7280; }
+            .adm-sec { margin: 4px 0 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+            .adm-sec button { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 8px; border: 1px solid #cfd6e0; background: #fff; cursor: pointer; }
+            .adm-panel { border: 2px solid #f1b43a !important; }
+            .adm-panel textarea { min-height: 110px; }
+            #adm_msg { margin-top: 10px; font-size: 14px; }
+            .adm-note { background: #fff8e1; border: 1px solid #f1d98a; border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; }`;
+        document.head.appendChild(st);
+
+        const panel = document.createElement('section');
+        panel.className = 'card adm-panel';
+        const items = Array.from(document.querySelectorAll('.hero ul li')).map(li => li.textContent).join('\n');
+        panel.innerHTML = `
+            <h3>Template editor <span class="opt">(only you see this)</span></h3>
+            <div class="adm-note">Change anything below, then press <strong>Download updated form</strong> and upload the downloaded <strong>index.html</strong> to GitHub. Nothing is saved until you do that. The yellow <strong>Required</strong> boxes under each question decide which questions get a red star. Applicants never see any of this.</div>
+            <div class="grid">
+                <div class="field"><label for="adm_prop">Property name (used in the email subject)</label><input type="text" id="adm_prop"></div>
+                <div class="field"><label for="adm_loc">Address line shown under the title</label><input type="text" id="adm_loc"></div>
+                <div class="field full"><label for="adm_email">Send applications to this email</label><input type="email" id="adm_email"><span class="hint">The first time a new address is used, FormSubmit emails that address a link to activate it. Click it once and it works from then on.</span></div>
+                <div class="field full"><label for="adm_photo">House photo</label><input type="file" id="adm_photo" accept="image/*"><span class="hint">Pick a new picture. It is shrunk automatically so the page stays light.</span></div>
+                <div class="field full"><label for="adm_dt">Sentence above the list</label><input type="text" id="adm_dt"></div>
+                <div class="field full"><label for="adm_list">List of what applicants will be asked for later (one per line)</label><textarea id="adm_list"></textarea></div>
+            </div>
+            <div class="button-group" style="margin-top:16px;"><button type="button" class="send-btn" id="adm_dl">Download updated form (index.html)</button></div>
+            <div id="adm_msg" role="status"></div>
+            <p class="small">Second Adult below is a sample. Its Required boxes apply to every extra adult. Full name and email of the main applicant are always required, because the email needs them to reply.</p>`;
+        document.querySelector('.container').insertAdjacentElement('afterbegin', panel);
+
+        const $ = id => document.getElementById(id);
+        $('adm_prop').value = CONFIG.property;
+        $('adm_loc').value = document.querySelector('.hero .loc').textContent;
+        $('adm_email').value = CONFIG.email;
+        $('adm_dt').value = document.querySelector('.hero .docs-title').textContent;
+        $('adm_list').value = items;
+        $('adm_prop').addEventListener('input', e => { CONFIG.property = e.target.value.trim() || 'Rental'; applyTopSettings(); });
+        $('adm_loc').addEventListener('input', e => { document.querySelector('.hero .loc').textContent = e.target.value; });
+        $('adm_email').addEventListener('input', e => { CONFIG.email = e.target.value.trim(); });
+        $('adm_dt').addEventListener('input', e => { document.querySelector('.hero .docs-title').textContent = e.target.value; });
+        $('adm_list').addEventListener('input', e => {
+            const ul = document.querySelector('.hero ul');
+            ul.innerHTML = e.target.value.split('\n').map(s => s.trim()).filter(Boolean).map(s => '<li>' + escHtml(s) + '</li>').join('');
+        });
+        $('adm_photo').addEventListener('change', e => {
+            const file = e.target.files[0]; if (!file) return;
+            const rd = new FileReader();
+            rd.onload = () => {
+                const im = new Image();
+                im.onload = () => {
+                    const s = Math.min(1, 1400 / Math.max(im.width, im.height));
+                    const cv = document.createElement('canvas');
+                    cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s);
+                    cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+                    document.querySelector('.photo img').src = cv.toDataURL('image/jpeg', 0.82);
+                };
+                im.src = rd.result;
+            };
+            rd.readAsDataURL(file);
+        });
+        $('adm_dl').addEventListener('click', () => {
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(CONFIG.email)) { $('adm_msg').textContent = 'Please type a valid email address in "Send applications to this email" first.'; return; }
+            const blob = new Blob([buildFile()], { type: 'text/html' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = 'index.html';
+            document.body.appendChild(a); a.click(); a.remove();
+            $('adm_msg').textContent = 'Downloaded. Upload this index.html to GitHub to replace the old one.';
+        });
+
+        document.addEventListener('change', e => {
+            if (e.target.classList && e.target.classList.contains('adm-cb')) setKey(e.target.dataset.key, e.target.checked);
+        });
+        document.addEventListener('click', e => {
+            const b = e.target.closest('.adm-sec button'); if (!b) return;
+            const val = b.dataset.set === '1';
+            b.closest('section.card').querySelectorAll('.adm-cb').forEach(c => setKey(c.dataset.key, val));
+        });
+
+        const send = document.getElementById('sendBtn');
+        send.disabled = true; send.textContent = 'Send is switched off while editing';
+        decorateAdmin(document);
+    }
+
+    applyTopSettings();
+    applyRequired(form);
+    if (IS_ADMIN) { startAdmin(); addAdultSections(); }
+
+    /* ---------- PDF ---------- */
+    function allConsentsChecked() {
+        return Array.from(document.querySelectorAll('.consent-checkbox')).filter(c => c.required).every(c => c.checked);
+    }
+
+    function validateCheckboxesBeforePrint() {
+        if (!allConsentsChecked()) {
+            alert('Please agree to all consent statements before downloading the PDF.');
+            return;
+        }
+        window.print();
+    }
+
+    /* ---------- Send ---------- */
+    function showStatus(type, message, scroll) {
+        const el = document.getElementById('status');
+        el.className = type;
+        el.textContent = message;
+        if (scroll !== false) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cleanLabel(t) { return t.replace(/\*/g, '').replace(/\s+/g, ' ').trim(); }
+
+    function labelFor(el) {
+        let text;
+        if (el.type === 'checkbox') {
+            const w = el.closest('label');
+            text = w ? w.textContent : el.name;
+        } else {
+            const f = el.closest('.field');
+            const l = f && f.querySelector('label');
+            text = l ? l.textContent : el.name;
+        }
+        text = cleanLabel(text);
+        const sec = el.closest('[data-section]');
+        return (sec ? sec.dataset.section + ': ' : '') + text;
+    }
+
+    async function sendApplication() {
+        const btn = document.getElementById('sendBtn');
+
+        form.classList.add('was-validated');
+        if (!form.checkValidity()) {
+            showStatus('error', 'Some required questions (marked with a red *) are still empty or incomplete. Please fix the highlighted fields and press Send again.', false);
+            form.reportValidity();   // jumps to the first missing field and explains what is wrong
+            return;
+        }
+
+        const name = form.elements['main_name'].value.trim();
+        const email = form.elements['main_email'].value.trim();
+
+        // Build the email in the same order as the form, with readable labels
+        const payload = {};
+        let idx = 1;
+        for (const el of form.elements) {
+            if (!el.name || el.name.startsWith('_') || el.disabled) continue;
+            if (el.type === 'button' || el.type === 'submit') continue;
+            const key = `${String(idx++).padStart(2, '0')} - ${labelFor(el)}`;
+            payload[key] = el.type === 'checkbox' ? (el.checked ? 'YES - Agreed' : 'NO')
+                                                  : (el.value.trim() || '(not provided)');
+        }
+        payload['email'] = email;   // so "Reply" in Gmail goes to the applicant
+        payload['_honey'] = form.elements['_honey'].value;
+        payload['_subject'] = `New Tenant Application - ${CONFIG.property} - ${name}`;
+        payload['_template'] = 'table';
+        payload['_captcha'] = 'false';
+        const docsList = Array.from(document.querySelectorAll('.hero ul li')).map(li => li.textContent.trim()).filter(Boolean).join(', ');
+        payload['_autoresponse'] = `Hello ${name}, thank you for applying for the ${CONFIG.property} rental. ` +
+            `We have received your application. Only successful applicants will be contacted for a viewing.` +
+            (docsList ? ` If you are chosen for a viewing, you will be asked to provide: ${docsList}.` : '');
+
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+        showStatus('info', 'Sending your application, please wait...');
+
+        try {
+            const response = await fetch(`https://formsubmit.co/ajax/${CONFIG.email}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json().catch(() => ({}));
+            if (response.ok && (result.success === true || result.success === 'true')) {
+                showStatus('success', 'Thank you! Your application has been sent successfully. Only successful applicants will be contacted for a viewing.');
+                btn.textContent = 'Application Sent ✔';
+            } else {
+                throw new Error(result.message || 'Send failed');
+            }
+        } catch (err) {
+            console.error(err);
+            showStatus('error', 'Sorry, we could not send your application. Please check your internet connection and try again. If the problem continues, use "Download as PDF" and email it to ' + CONFIG.email + '.');
+            btn.disabled = false;
+            btn.textContent = 'Send Application';
+        }
+    }
+</script></body></html>
